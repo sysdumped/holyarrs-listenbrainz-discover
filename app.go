@@ -5,6 +5,7 @@ import (
 	"context"
 	_ "embed"
 	"encoding/json"
+	"errors"
 	"log"
 	"net/http"
 	"sync"
@@ -17,6 +18,7 @@ var pageHTML []byte
 const (
 	firstRunDelay = 20 * time.Second // let HolyArrs settle after a start
 	retryRun      = time.Hour        // after a failed run
+	waitStats     = 6 * time.Hour    // while ListenBrainz has no statistics
 	tick          = 10 * time.Minute // the longest one wait lasts
 	libraryFresh  = 2 * time.Minute  // how long the page reuses the Library list
 	pageTitle     = "ListenBrainz Discover"
@@ -59,7 +61,10 @@ func (a *app) run(ctx context.Context) {
 		if ctx.Err() != nil {
 			return
 		}
-		if err != nil {
+		if errors.Is(err, errWaitStats) {
+			a.log.Printf("ListenBrainz has no statistics for %s yet; asking again in %s", a.cfg.User, min(waitStats, a.cfg.Every))
+			next = a.now().Add(min(waitStats, a.cfg.Every))
+		} else if err != nil {
 			a.log.Printf("run: %v", err)
 			next = a.now().Add(min(retryRun, a.cfg.Every))
 		} else {

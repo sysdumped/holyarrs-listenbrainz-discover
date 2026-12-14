@@ -12,8 +12,13 @@ import (
 // similarity explorer uses (listenbrainz/webserver/views/explore.py).
 const defaultAlgorithm = "session_based_days_7500_session_300_contribution_5_threshold_10_limit_100_filter_True_skip_30"
 
-// ranges are the ListenBrainz statistics ranges offered.
-var ranges = []string{"month", "quarter", "half_yearly"}
+// ranges are the ListenBrainz statistics ranges offered. month, quarter and
+// half_yearly are the last whole calendar periods (data/stats_range.py), so
+// they stay empty until one has passed; the this_ ranges run up to today.
+var ranges = []string{"this_month", "month", "quarter", "half_yearly", "this_year", "all_time"}
+
+// fallbackRanges are tried, in order, when the chosen range has no statistics.
+var fallbackRanges = []string{"this_month", "all_time"}
 
 var (
 	userRe      = regexp.MustCompile(`^[A-Za-z0-9_.\- ]{1,64}$`)

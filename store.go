@@ -66,6 +66,7 @@ type runInfo struct {
 	At         time.Time `json:"at,omitzero"`
 	OK         bool      `json:"ok"`
 	Note       string    `json:"note,omitempty"`
+	Range      string    `json:"range,omitempty"` // the range really used
 	Seeds      int       `json:"seeds"`
 	Candidates int       `json:"candidates"`
 	Excluded   int       `json:"excluded"`

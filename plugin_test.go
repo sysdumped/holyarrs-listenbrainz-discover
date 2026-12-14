@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"log"
@@ -36,7 +37,9 @@ const (
 type fakeLB struct {
 	mu        sync.Mutex
 	statsCode int              // 0 means 200
-	artists   []map[string]any // the top artists
+	artists   []map[string]any // the top artists, for every range
+	byRange   map[string][]map[string]any
+	ranges    []string // ranges asked, in order
 	similar   map[string][]map[string]any
 	labsFail  map[string]int // seed to status
 	limited   int            // answer this many calls 429 first
@@ -67,6 +70,16 @@ func (f *fakeLB) serve(w http.ResponseWriter, r *http.Request) {
 	switch {
 	case strings.HasPrefix(r.URL.Path, "/1/stats/user/"):
 		f.calls["stats"]++
+		rng := r.URL.Query().Get("range")
+		f.ranges = append(f.ranges, rng)
+		if list, ok := f.byRange[rng]; ok {
+			if list == nil {
+				w.WriteHeader(http.StatusNoContent)
+				return
+			}
+			_ = json.NewEncoder(w).Encode(map[string]any{"payload": map[string]any{"artists": list}})
+			return
+		}
 		if f.statsCode == http.StatusNoContent {
 			w.WriteHeader(http.StatusNoContent)
 			return
@@ -398,13 +411,38 @@ func TestEmptyStatsKeepTheList(t *testing.T) {
 			r.lb.statsCode = 0
 			r.lb.artists = nil
 		}
-		if err := r.d.run(context.Background()); err != nil {
+		r.lb.ranges = nil
+		if err := r.d.run(context.Background()); !errors.Is(err, errWaitStats) {
 			t.Fatalf("%s: %v", mode, err)
 		}
 		_, _, info := r.d.st.snapshot()
 		if len(r.suggestions()) != 1 || !info.OK || !strings.Contains(info.Note, "no statistics") {
 			t.Fatalf("%s: suggestions %v info %+v", mode, r.suggestions(), info)
 		}
+		if got := strings.Join(r.lb.ranges, ","); got != "month,this_month,all_time" {
+			t.Fatalf("%s: ranges asked %s", mode, got)
+		}
+	}
+}
+
+func TestEmptyRangeFallsBack(t *testing.T) {
+	cfg := testConfig()
+	cfg.MinSimilar, cfg.Range = 0, "quarter"
+	r := newRig(t, cfg)
+	r.lb.byRange = map[string][]map[string]any{
+		"quarter":    nil, // the last whole quarter, before the first listen
+		"this_month": {artist(seedA, "Seed A", 10)},
+	}
+	r.lb.similar[seedA] = []map[string]any{labs(simX, "X", 10)}
+	if err := r.d.run(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	_, _, info := r.d.st.snapshot()
+	if info.Range != "this_month" || len(r.suggestions()) != 1 || strings.Join(r.lb.ranges, ",") != "quarter,this_month" {
+		t.Fatalf("info %+v ranges %v suggestions %v", info, r.lb.ranges, r.suggestions())
+	}
+	if !strings.Contains(r.log.String(), "no quarter statistics yet; using this_month") {
+		t.Fatalf("log %q", r.log.String())
 	}
 }
 

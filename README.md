@@ -13,8 +13,11 @@ the page and add it in HolyArrs the usual way, with your own choices of albums.
 
 Once a day (you can change how often):
 
-1. It reads your top artists for the last month, quarter or six months
-   (`/1/stats/user/<you>/artists`), the first 25 by default.
+1. It reads your top artists (`/1/stats/user/<you>/artists`), the first 25
+   by default, for the period you choose. In ListenBrainz `month`, `quarter`
+   and `half_yearly` are the last *whole* calendar periods, so they stay empty
+   until one has passed since your first listen. Until then the plugin uses
+   `this_month`, then `all_time`, and the page says which one it used.
 2. For each one it asks the ListenBrainz Labs API which artists are like it
    (`similar-artists`), with the data set ListenBrainz' own artist explorer
    uses. Everything is matched by **MusicBrainz id**, never by name.
@@ -47,8 +50,10 @@ artist is in your Library it leaves the page at once.
 
 - HolyArrs 1.4.0 or newer, on Linux (the Docker image works).
 - A ListenBrainz account that gets your listens, for example from Navidrome's
-  ListenBrainz scrobbling. ListenBrainz works out statistics on its own
-  schedule: a new account can take a day or more to have them.
+  ListenBrainz scrobbling (in Navidrome: *Personal* → *Scrobble to
+  ListenBrainz*). ListenBrainz works out statistics on its own schedule: a
+  new account can take a day or more to have them. Until then the plugin
+  asks again every 6 hours.
 - Optional: a Last.fm API key.
 
 ## Set up
@@ -61,7 +66,7 @@ artist is in your Library it leaves the page at once.
    |---|---|
    | ListenBrainz user name | Your user name on listenbrainz.org |
    | ListenBrainz user token | The token from step 1 (stored encrypted). It goes with every call to ListenBrainz |
-   | Listening period | `month`, `quarter` or `half_yearly` |
+   | Listening period | `this_month`, `month` (default), `quarter`, `half_yearly`, `this_year` or `all_time`. `month`, `quarter` and `half_yearly` are the last whole ones |
    | Top artists to start from | 1 to 100, default 25 |
    | Most suggestions | 1 to 50, default 10 |
    | Lowest score | 0 to 100, default 10 |
@@ -101,7 +106,8 @@ yourself.
 - Every call has a 30 second timeout. Network errors and `5xx` answers are
   tried up to four times, waiting 2, 4 and 8 seconds. A failed similarity call
   is not cached, so the next run asks again.
-- A run that fails is tried again an hour later.
+- A run that fails is tried again an hour later. While ListenBrainz has no
+  statistics for you, the plugin asks again every 6 hours.
 
 ## What it does not do
 

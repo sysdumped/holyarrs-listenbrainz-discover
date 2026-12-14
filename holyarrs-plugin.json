@@ -49,12 +49,15 @@
       "label": "Listening period",
       "type": "select",
       "options": [
+        "this_month",
         "month",
         "quarter",
-        "half_yearly"
+        "half_yearly",
+        "this_year",
+        "all_time"
       ],
       "default": "month",
-      "help": "Which top artists to start from: the last month, quarter or six months."
+      "help": "month, quarter and half_yearly are the last whole ones. Until they have listens, this_month, then all_time, is used."
     },
     {
       "key": "seeds",

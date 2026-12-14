@@ -69,11 +69,12 @@ func (d *discoverer) run(ctx context.Context) error {
 		info.Note = "no ListenBrainz user name set"
 		return errors.New("setting lb_user is empty")
 	}
-	seeds, err := d.lb.topArtists(ctx, d.cfg.User, d.cfg.Range, d.cfg.Seeds)
+	seeds, rng, err := d.topArtists(ctx)
 	if errors.Is(err, errNoStats) {
-		info.OK, info.Note = true, "ListenBrainz has no statistics for this range yet; the list was kept"
-		return nil
+		info.OK, info.Note = true, "ListenBrainz has no statistics for you yet; the list was kept"
+		return errWaitStats
 	}
+	info.Range = rng
 	if err != nil {
 		info.Note = err.Error()
 		return err
@@ -129,6 +130,32 @@ func (d *discoverer) run(ctx context.Context) error {
 	info.Seeds = len(used)
 	info.OK = true
 	return nil
+}
+
+// errWaitStats says no range has statistics yet: not a failure, but worth
+// asking again sooner than the usual run.
+var errWaitStats = errors.New("waiting for ListenBrainz statistics")
+
+// topArtists reads the chosen range, or the first fallback that has
+// statistics, and says which range it used.
+func (d *discoverer) topArtists(ctx context.Context) ([]seed, string, error) {
+	try := []string{d.cfg.Range}
+	for _, r := range fallbackRanges {
+		if r != d.cfg.Range {
+			try = append(try, r)
+		}
+	}
+	for _, rng := range try {
+		seeds, err := d.lb.topArtists(ctx, d.cfg.User, rng, d.cfg.Seeds)
+		if errors.Is(err, errNoStats) {
+			continue
+		}
+		if err == nil && rng != d.cfg.Range {
+			d.log.Printf("ListenBrainz has no %s statistics yet; using %s", d.cfg.Range, rng)
+		}
+		return seeds, rng, err
+	}
+	return nil, "", errNoStats
 }
 
 // score asks for the artists like each seed, from the cache when fresh, and
