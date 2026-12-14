@@ -1,0 +1,139 @@
+{
+  "id": "listenbrainz-discover",
+  "name": "ListenBrainz Discover",
+  "version": "1.0.0",
+  "author": "sysdumped",
+  "description": "Suggests new artists from what you really listen to, using your ListenBrainz statistics, on a page under Plugins.",
+  "long_description": "Once a day the plugin reads your top artists on ListenBrainz and asks the ListenBrainz Labs API which artists are like each of them. When ListenBrainz knows too few and you set a Last.fm API key, it also asks Last.fm. It adds the similarities up, weighted by how much you play each artist, with a bonus for artists like several of yours, and leaves out what is already in your Library, on the Never-add list or on its own ignore list. The best ones show on a page with the reason, such as like X, Y and Z. Everything is matched by MusicBrainz id, never by name. It only suggests: open an artist from the page and add it the usual way. A suggestion you leave alone goes away after a while and rests before it may come back.",
+  "how_it_works": [
+    "Make sure your player scrobbles to ListenBrainz and that listenbrainz.org shows statistics for you.",
+    "Copy your user token from listenbrainz.org/settings.",
+    "Install the plugin and approve it.",
+    "In its settings, fill in your ListenBrainz user name and token. A Last.fm API key is optional.",
+    "Open Plugins, then ListenBrainz Discover. The first suggestions come a few seconds after the start."
+  ],
+  "category": "Library",
+  "licence": "MIT",
+  "repo": "https://github.com/sysdumped/holyarrs-listenbrainz-discover",
+  "support_email": "alessio.bleggi@gmail.com",
+  "support_url": "https://github.com/sysdumped/holyarrs-listenbrainz-discover/issues",
+  "icon_file": "icon.svg",
+  "min_app_version": "1.4.0",
+  "access": {
+    "hosts": [
+      "api.listenbrainz.org",
+      "labs.api.listenbrainz.org",
+      "ws.audioscrobbler.com"
+    ],
+    "folders": [],
+    "actions": [
+      "library.read",
+      "pages.add"
+    ]
+  },
+  "settings": [
+    {
+      "key": "lb_user",
+      "label": "ListenBrainz user name",
+      "type": "text",
+      "help": "Your user name on listenbrainz.org."
+    },
+    {
+      "key": "lb_token",
+      "label": "ListenBrainz user token",
+      "type": "secret",
+      "help": "From listenbrainz.org/settings. Sent to ListenBrainz with every call."
+    },
+    {
+      "key": "range",
+      "label": "Listening period",
+      "type": "select",
+      "options": [
+        "month",
+        "quarter",
+        "half_yearly"
+      ],
+      "default": "month",
+      "help": "Which top artists to start from: the last month, quarter or six months."
+    },
+    {
+      "key": "seeds",
+      "label": "Top artists to start from",
+      "type": "number",
+      "default": 25,
+      "help": "From 1 to 100."
+    },
+    {
+      "key": "suggestions",
+      "label": "Most suggestions",
+      "type": "number",
+      "default": 10,
+      "help": "From 1 to 50."
+    },
+    {
+      "key": "min_score",
+      "label": "Lowest score",
+      "type": "number",
+      "default": 10,
+      "help": "From 0 to 100. 100 is as like your most played artist as ListenBrainz knows."
+    },
+    {
+      "key": "lastfm_key",
+      "label": "Last.fm API key (optional)",
+      "type": "secret",
+      "help": "From last.fm/api/account/create. Asked only when ListenBrainz knows too few similar artists."
+    },
+    {
+      "key": "min_similar",
+      "label": "Ask Last.fm below this many",
+      "type": "number",
+      "default": 5,
+      "help": "From 0 to 50. With a Last.fm key, an artist with fewer similar artists on ListenBrainz is also asked on Last.fm."
+    },
+    {
+      "key": "every",
+      "label": "Run every (hours)",
+      "type": "number",
+      "default": 24,
+      "help": "From 6 to 168."
+    },
+    {
+      "key": "keep_days",
+      "label": "Keep a suggestion (days)",
+      "type": "number",
+      "default": 14,
+      "help": "From 1 to 90. How long a suggestion stays on the page."
+    },
+    {
+      "key": "rest_days",
+      "label": "Then leave it out (days)",
+      "type": "number",
+      "default": 90,
+      "help": "From 0 to 3650. Sooner only if its score grows by half."
+    },
+    {
+      "key": "ignore",
+      "label": "Never suggest (MusicBrainz ids)",
+      "type": "text",
+      "help": "MusicBrainz artist ids, separated by spaces or commas."
+    },
+    {
+      "key": "language",
+      "label": "Language",
+      "type": "select",
+      "options": [
+        "en",
+        "it"
+      ],
+      "default": "en",
+      "help": "The page language: en (English) or it (Italian)."
+    },
+    {
+      "key": "algorithm",
+      "label": "ListenBrainz similarity data set",
+      "type": "text",
+      "help": "Leave empty for the one ListenBrainz' own artist explorer uses."
+    }
+  ],
+  "whats_new": "First version."
+}
