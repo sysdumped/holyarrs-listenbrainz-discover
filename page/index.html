@@ -1,0 +1,118 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ListenBrainz Discover</title>
+<style>
+:root{--bg:var(--ha-bg,#f6f7fb);--card:var(--ha-surface,#fff);--soft:var(--ha-surface-2,#eef0f6);--text:var(--ha-text,#161a24);--mute:var(--ha-text-muted,#687086);--line:var(--ha-line,#e3e6ef);--acc:var(--ha-accent,#eb743b);--acc-fill:var(--ha-accent-fill,#eb743b);--on-acc:var(--ha-on-accent,#fff);--acc-text:var(--ha-accent-text,#c4561f);--bad:var(--ha-bad,#e5484d);--r:var(--ha-radius,16px);--shadow:0 1px 2px rgba(20,24,40,.06),0 4px 16px rgba(20,24,40,.06)}
+:root[data-theme=dark]{--bg:var(--ha-bg,#0e1118);--card:var(--ha-surface,#161a24);--soft:var(--ha-surface-2,#1e2330);--text:var(--ha-text,#e9ecf3);--mute:var(--ha-text-muted,#8d95a8);--line:var(--ha-line,#262c3a);--acc-text:var(--ha-accent-text,#f29a6b);--shadow:0 1px 2px rgba(0,0,0,.4)}
+*{box-sizing:border-box}
+body{margin:0;color:var(--text);font:14px/1.45 var(--ha-font,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif)}
+.wrap{max-width:1180px;margin:0 auto;padding:24px 20px 48px}
+header{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:20px}
+.logo{width:44px;height:44px;border-radius:12px;background:linear-gradient(135deg,#eb743b,#353070);display:grid;place-items:center;color:#fff;box-shadow:var(--shadow);flex:none}
+h1{font:650 22px/1.1 var(--ha-font-title,inherit);margin:0}
+.subtle{color:var(--mute);font-size:12.5px}
+.spacer{flex:1}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:999px;background:var(--card);border:1px solid var(--line);font-size:12.5px;white-space:nowrap}
+h2{font-size:12px;letter-spacing:.09em;text-transform:uppercase;color:var(--mute);margin:30px 0 12px;font-weight:650}
+.banner{padding:12px 14px;border-radius:12px;margin:0 0 16px;border:1px solid var(--line);background:var(--card)}
+.banner.bad{border-color:color-mix(in srgb,var(--bad) 45%,transparent);background:color-mix(in srgb,var(--bad) 9%,var(--card))}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:16px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.top{display:flex;gap:12px;align-items:center;min-width:0}
+.av{width:46px;height:46px;border-radius:12px;display:grid;place-items:center;color:#fff;font-weight:700;font-size:18px;flex:none}
+.name{font-weight:650;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.score{margin-left:auto;text-align:right;flex:none}
+.score b{display:block;font-size:20px;font-variant-numeric:tabular-nums;line-height:1}
+.score span{font-size:11px;color:var(--mute)}
+.meter{height:5px;border-radius:5px;background:var(--soft);overflow:hidden}
+.meter i{display:block;height:100%;border-radius:5px;background:var(--acc)}
+.why{font-size:13px}
+.why b{font-weight:600}
+.tags{display:flex;gap:6px;flex-wrap:wrap}
+.tag{font-size:11px;padding:2px 8px;border-radius:6px;background:var(--soft);color:var(--mute);font-weight:600}
+.foot{display:flex;align-items:center;gap:10px;margin-top:auto;padding-top:4px}
+.foot .subtle{flex:1}
+button.open{font:inherit;font-weight:600;font-size:13px;border:0;border-radius:10px;padding:8px 13px;background:var(--acc-fill);color:var(--on-acc);cursor:pointer}
+button.open:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.empty{padding:26px;text-align:center;color:var(--mute);background:var(--card);border:1px dashed var(--line);border-radius:var(--r)}
+.seeds{display:flex;flex-wrap:wrap;gap:8px}
+.seed{display:inline-flex;gap:6px;align-items:baseline;padding:5px 11px;border-radius:999px;background:var(--card);border:1px solid var(--line);font-size:12.5px;max-width:100%}
+.seed span:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.seed .num{color:var(--mute);font-variant-numeric:tabular-nums}
+.seed.nomb{opacity:.6}
+.note{color:var(--mute);font-size:12.5px;margin-top:26px;max-width:760px}
+@media (max-width:520px){.wrap{padding:16px 14px 40px}.grid{grid-template-columns:1fr}}
+</style>
+<script>
+(function(){var t=new URLSearchParams(location.search).get('theme');document.documentElement.dataset.theme=t==='dark'?'dark':'light';document.documentElement.style.colorScheme=document.documentElement.dataset.theme})();
+addEventListener('message',function(e){if(e.source===parent&&e.data&&(e.data.theme==='light'||e.data.theme==='dark')){document.documentElement.dataset.theme=e.data.theme;document.documentElement.style.colorScheme=e.data.theme}});
+</script>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<script>
+var DATA=/*DATA*/null;
+var T={
+en:{title:'Discover',sub:'New artists from what you listen to on ListenBrainz',user:'User',range:'Range',month:'last month',quarter:'last quarter',half_yearly:'last six months',last:'Last run',next:'Next run',never:'not yet',suggest:'Suggestions',seeds:'Your top artists',noSugg:'No suggestions right now.',noSuggWhy:'They show up after the first run, once ListenBrainz has statistics for you. Artists already in your Library or on the Never-add list are left out.',like:'Like',likeN:'like {n} of your artists',lb:'ListenBrainz',lf:'Last.fm',leaves:'leaves in {d}',leavesToday:'leaves today',open:'Open in HolyArrs',refused:'HolyArrs did not open that page.',points:'points',days:'{n} days',day:'1 day',noMbid:'no MusicBrainz id: left out',failed:'The last run failed:',calls:'{lb} ListenBrainz calls, {lf} Last.fm calls, {c} from the cache',note:'A suggestion stays here {k} days. If you do not add it, it rests {r} days before it can come back, sooner only if its score grows by half. Open an artist to add it the usual way; it leaves this page once it is in your Library. This page is a snapshot: open it again for a newer one.'},
+it:{title:'Scopri',sub:'Nuovi artisti da quello che ascolti su ListenBrainz',user:'Utente',range:'Periodo',month:'ultimo mese',quarter:'ultimo trimestre',half_yearly:'ultimi sei mesi',last:'Ultimo giro',next:'Prossimo giro',never:'non ancora',suggest:'Proposte',seeds:'I tuoi artisti più ascoltati',noSugg:'Nessuna proposta per ora.',noSuggWhy:'Compaiono dopo il primo giro, quando ListenBrainz ha le tue statistiche. Gli artisti già in libreria o nella lista Mai aggiungere sono esclusi.',like:'Simile a',likeN:'simile a {n} dei tuoi artisti',lb:'ListenBrainz',lf:'Last.fm',leaves:'scade tra {d}',leavesToday:'scade oggi',open:'Apri in HolyArrs',refused:'HolyArrs non ha aperto la pagina.',points:'punti',days:'{n} giorni',day:'1 giorno',noMbid:'senza MusicBrainz id: escluso',failed:'L’ultimo giro non è riuscito:',calls:'{lb} chiamate a ListenBrainz, {lf} a Last.fm, {c} dalla cache',note:'Una proposta resta qui {k} giorni. Se non la aggiungi, riposa {r} giorni prima di poter tornare, prima solo se il suo punteggio cresce della metà. Apri un artista per aggiungerlo come al solito; lascia questa pagina quando è in libreria. La pagina è una fotografia: riaprila per vederne una più recente.'}
+};
+var D=DATA||{lang:'en',suggestions:[],seeds:[],run:{}};
+var L=T[D.lang]||T.en;
+function t(k,v){var s=L[k]||T.en[k]||k;for(var x in v)s=s.split('{'+x+'}').join(v[x]);return s}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function hue(s){var h=0;for(var i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))>>>0;return h%360}
+function initial(n){var m=String(n||'?').trim().match(/[\p{L}\p{N}]/u);return m?m[0].toUpperCase():'?'}
+function when(iso){if(!iso)return t('never');var d=new Date(iso);if(isNaN(d)||d.getFullYear()<2000)return t('never');return d.toLocaleString(D.lang==='it'?'it-IT':'en-GB',{dateStyle:'medium',timeStyle:'short'})}
+function daysLeft(iso){var ms=new Date(iso)-new Date(D.now||Date.now());var n=Math.ceil(ms/864e5);return n<=0?t('leavesToday'):t('leaves',{d:n===1?t('day'):t('days',{n:n})})}
+var asks=0;
+function open(mbid,btn){
+  var id='o'+(++asks);
+  function back(e){if(e.source!==parent||!e.data||e.data.id!==id)return;removeEventListener('message',back);if(e.data.status!==200){btn.textContent=t('refused')}}
+  addEventListener('message',back);
+  parent.postMessage({id:id,open:'/music/artist/'+mbid},'*');
+}
+function card(s,best){
+  var h=hue(s.mbid);
+  var tags=[];
+  (s.sources||[]).forEach(function(x){tags.push('<span class="tag">'+esc(x==='lastfm'?t('lf'):t('lb'))+'</span>')});
+  if(s.seeds>1)tags.push('<span class="tag">'+esc(t('likeN',{n:s.seeds}))+'</span>');
+  var pct=Math.max(4,Math.round(100*s.raw/(best||1)));
+  return '<article class="card">'+
+    '<div class="top"><div class="av" style="background:linear-gradient(135deg,hsl('+h+',62%,52%),hsl('+((h+50)%360)+',58%,38%))">'+esc(initial(s.name))+'</div>'+
+    '<div style="min-width:0"><div class="name" title="'+esc(s.name)+'">'+esc(s.name||s.mbid)+'</div></div>'+
+    '<div class="score"><b>'+esc(s.score)+'</b><span>'+esc(t('points'))+'</span></div></div>'+
+    '<div class="meter"><i style="width:'+pct+'%"></i></div>'+
+    '<div class="why">'+esc(t('like'))+' <b>'+(s.because||[]).map(esc).join('</b>, <b>')+'</b></div>'+
+    '<div class="tags">'+tags.join('')+'</div>'+
+    '<div class="foot"><span class="subtle">'+esc(daysLeft(s.expires))+'</span><button class="open" data-mbid="'+esc(s.mbid)+'">'+esc(t('open'))+'</button></div>'+
+  '</article>';
+}
+function render(){
+  var r=D.run||{};
+  var h='<header><div class="logo"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/><path d="M9 13V9l4 2-4 2z" fill="currentColor"/></svg></div>'+
+    '<div><h1>'+esc(t('title'))+'</h1><div class="subtle">'+esc(t('sub'))+'</div></div><div class="spacer"></div>'+
+    '<div class="chips"><span class="chip">'+esc(t('user'))+': '+esc(D.user||'—')+'</span><span class="chip">'+esc(t('range'))+': '+esc(t(D.range||'month'))+'</span>'+
+    '<span class="chip">'+esc(t('last'))+': '+esc(when(r.at))+'</span><span class="chip">'+esc(t('next'))+': '+esc(when(D.next_run))+'</span></div></header>';
+  if(r.at&&!r.ok&&r.note)h+='<div class="banner bad">'+esc(t('failed'))+' '+esc(r.note)+'</div>';
+  else if(r.note)h+='<div class="banner">'+esc(r.note)+'</div>';
+  h+='<h2>'+esc(t('suggest'))+'</h2>';
+  var list=D.suggestions||[];
+  if(!list.length)h+='<div class="empty"><b>'+esc(t('noSugg'))+'</b><br>'+esc(t('noSuggWhy'))+'</div>';
+  else{var best=list[0].raw;h+='<div class="grid">'+list.map(function(s){return card(s,best)}).join('')+'</div>'}
+  if((D.seeds||[]).length){
+    h+='<h2>'+esc(t('seeds'))+'</h2><div class="seeds">'+D.seeds.map(function(s){
+      return '<span class="seed'+(s.mbid?'':' nomb')+'"'+(s.mbid?'':' title="'+esc(t('noMbid'))+'"')+'><span>'+esc(s.name)+'</span><span class="num">'+esc(s.listens)+'</span></span>'}).join('')+'</div>';
+  }
+  if(r.at&&r.ok)h+='<p class="note">'+esc(t('calls',{lb:r.lb_calls||0,lf:r.lastfm_calls||0,c:r.cached||0}))+'</p>';
+  h+='<p class="note">'+esc(t('note',{k:D.keep_days||14,r:D.rest_days==null?90:D.rest_days}))+'</p>';
+  document.getElementById('app').innerHTML=h;
+}
+document.addEventListener('click',function(e){var b=e.target.closest('button.open');if(b)open(b.dataset.mbid,b)});
+render();
+</script>
+</body>
+</html>
